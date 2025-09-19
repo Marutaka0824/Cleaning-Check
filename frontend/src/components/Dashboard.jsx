@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import MemberManagement from './MemberManagement';
 
 const Dashboard = () => {
   const [currentDate] = useState(new Date());
   const [loading] = useState(false);
+  const [showMemberManagement, setShowMemberManagement] = useState(false);
   
   // 掃除場所の定義（横軸）
   const cleaningAreas = [
@@ -11,7 +13,7 @@ const Dashboard = () => {
   ];
   
   // 担当者とグループの定義（縦軸）
-  const [members] = useState([
+  const [members, setMembers] = useState([
     { id: 1, name: '田中太郎', group: '営業部', status: 'active' },
     { id: 2, name: '鈴木花子', group: '総務部', status: 'active' },
     { id: 3, name: '佐藤次郎', group: '品質管理Gr', status: 'active' },
@@ -34,11 +36,11 @@ const Dashboard = () => {
     'エントランス': ['営業部', '総務部']
   };
   
-  // 本日の当番（モックデータ - 実際はローテーションロジックで決定）
+  // 本日の当番（応接室：山田三郎、エントランス：渡辺あゆみ）
   const [todayAssignments] = useState({
     '会議室A': '田中太郎',
     '会議室B': '鈴木花子',
-    '応接室': null,
+    '応接室': '山田三郎',
     'オフィス': '佐藤次郎',
     'キッチン': '山田三郎',
     'トイレ': '高橋美咲',
@@ -90,7 +92,6 @@ const Dashboard = () => {
   
   // 次回のローテーション計算（簡易版）
   const getNextRotation = () => {
-    // 実際にはもっと複雑なロジック
     const tomorrow = new Date(currentDate);
     tomorrow.setDate(tomorrow.getDate() + 1);
     
@@ -295,7 +296,10 @@ const Dashboard = () => {
 
         {/* 管理機能ボタン */}
         <div className="mt-6 flex gap-4">
-          <button className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors">
+          <button 
+            onClick={() => setShowMemberManagement(true)}
+            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 transition-colors"
+          >
             メンバー管理
           </button>
           <button className="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition-colors">
@@ -309,6 +313,15 @@ const Dashboard = () => {
           </button>
         </div>
       </main>
+
+      {/* メンバー管理モーダル */}
+      {showMemberManagement && (
+        <MemberManagement
+          members={members}
+          setMembers={setMembers}
+          onClose={() => setShowMemberManagement(false)}
+        />
+      )}
     </div>
   );
 };
